@@ -26,10 +26,12 @@ class PocketHogApp : Application() {
     val sessionStore by lazy { SessionStore(this) }
     val responseCache by lazy { ResponseCache(File(cacheDir, "api")) }
     val signIn by lazy { SignInManager(sessionStore, scope) }
+    // One instance, because its made-up times count back from the moment it is created.
+    private val demo by lazy { DemoTransport() }
     private var oauthTokens: OAuthTokens? = null
 
     fun transport(session: Session): Transport = when (val credential = session.credential) {
-        Credential.Demo -> DemoTransport()
+        Credential.Demo -> demo
         is Credential.ApiKey -> HttpTransport(session.host, FixedToken(credential.value))
         is Credential.OAuth -> HttpTransport(session.host, tokens(session.host, credential))
     }

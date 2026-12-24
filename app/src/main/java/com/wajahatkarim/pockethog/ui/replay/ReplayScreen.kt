@@ -34,8 +34,10 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -73,6 +75,7 @@ import com.wajahatkarim.pockethog.ui.components.MutedText
 import com.wajahatkarim.pockethog.ui.components.Screen
 import com.wajahatkarim.pockethog.ui.components.resourceViewModel
 import com.wajahatkarim.pockethog.ui.screens.Loaded
+import com.wajahatkarim.pockethog.ui.theme.Amber
 
 @Composable
 fun ReplayScreen(id: String, onBack: () -> Unit) {
@@ -147,7 +150,7 @@ private fun HideSystemBars(hide: Boolean) {
 
 @Composable
 private fun Stage(player: ReplayPlayer, modifier: Modifier) {
-    Box(modifier.fillMaxWidth().background(Color(0xFF0B0E14)), Alignment.Center) {
+    Box(modifier.fillMaxWidth().background(Color(0xFF151515)), Alignment.Center) {
         AndroidView(
             factory = {
                 // Full screen moves the same view to a new place in the tree.
@@ -182,17 +185,24 @@ private fun Controls(player: ReplayPlayer, fullscreen: Boolean, onFullscreen: ()
                 dragging = null
             },
             enabled = player.endTs > 0 && player.status != ReplayPlayer.Status.FAILED,
+            colors = SliderDefaults.colors(
+                thumbColor = MaterialTheme.colorScheme.tertiary, activeTrackColor = MaterialTheme.colorScheme.tertiary,
+                inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+            ),
             modifier = Modifier.semantics { contentDescription = "Position in recording" },
         )
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-            FilledIconButton(player::toggle, Modifier.size(48.dp), enabled = player.status == ReplayPlayer.Status.READY) {
+            FilledIconButton(
+                player::toggle, Modifier.size(48.dp), enabled = player.status == ReplayPlayer.Status.READY,
+                colors = IconButtonDefaults.filledIconButtonColors(containerColor = Amber.face, contentColor = Amber.ink),
+            ) {
                 Icon(
                     if (player.ended) Icons.Rounded.Replay else if (player.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                     if (player.ended) "Play again" else if (player.playing) "Pause" else "Play",
                 )
             }
             Text("${Format.clock((fraction * length).toLong())} / ${Format.clock(length)}", Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, maxLines = 1)
-            FilterChip(player.skipInactivity, { player.changeSkipInactivity(!player.skipInactivity) }, { Text("Skip idle") }, shape = CircleShape)
+            FilterChip(player.skipInactivity, { player.changeSkipInactivity(!player.skipInactivity) }, { Text("Skip idle") })
             TextButton({ player.changeSpeed(speeds[(speeds.indexOf(player.speed) + 1) % speeds.size]) }, Modifier.semantics { contentDescription = "Speed ${player.speed.toInt()} times" }) {
                 Text("${player.speed.toInt()}×")
             }
@@ -229,7 +239,7 @@ private fun EventList(events: List<SessionEvent>, player: ReplayPlayer) {
                 Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
             ) {
                 Text(Format.clock(event.at.toEpochMilli() - player.startTs), Modifier.width(44.dp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Box(Modifier.size(8.dp).clip(CircleShape).background(if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary))
+                Box(Modifier.size(8.dp).clip(CircleShape).background(if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline))
                 Column(Modifier.weight(1f)) {
                     Text(Format.eventName(event.event), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (event.detail.isNotBlank()) Text(event.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)

@@ -9,7 +9,6 @@ import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
@@ -40,6 +39,7 @@ import com.wajahatkarim.pockethog.ui.components.ListRow
 import com.wajahatkarim.pockethog.ui.components.MutedText
 import com.wajahatkarim.pockethog.ui.components.PagedList
 import com.wajahatkarim.pockethog.ui.components.Panel
+import com.wajahatkarim.pockethog.ui.components.PrimaryButton
 import com.wajahatkarim.pockethog.ui.components.ResourceList
 import com.wajahatkarim.pockethog.ui.components.Screen
 import com.wajahatkarim.pockethog.ui.components.SearchBox
@@ -89,7 +89,7 @@ fun EventScreen(route: Route.Event, open: (Route) -> Unit, onBack: () -> Unit) {
     Screen(Format.eventName(route.name), onBack, subtitle = "${route.person} · ${Format.dateTime(parseInstant(route.at))}") { padding ->
         ResourceList(state, model::refresh, padding) { properties ->
             properties.str("\$session_id")?.let { sessionId ->
-                item { FilledTonalButton({ open(Route.Replay(sessionId)) }) { Text("Watch this session") } }
+                item { PrimaryButton("Watch this session", { open(Route.Replay(sessionId)) }) }
             }
             propertyPanels(properties)
         }

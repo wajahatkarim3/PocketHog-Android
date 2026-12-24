@@ -21,7 +21,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -72,6 +71,7 @@ import com.wajahatkarim.pockethog.ui.components.IconTile
 import com.wajahatkarim.pockethog.ui.components.ListRow
 import com.wajahatkarim.pockethog.ui.components.MutedText
 import com.wajahatkarim.pockethog.ui.components.Panel
+import com.wajahatkarim.pockethog.ui.components.PrimaryButton
 import com.wajahatkarim.pockethog.ui.components.describe
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -101,12 +101,12 @@ fun OnboardingScreen() {
             style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(40.dp))
-        Button({ connecting = true }, Modifier.fillMaxWidth().height(56.dp)) { Text("Connect PostHog") }
+        PrimaryButton("Connect PostHog", { connecting = true }, Modifier.fillMaxWidth())
         Spacer(Modifier.height(12.dp))
         OutlinedButton(
             { scope.launch { app.sessionStore.save(Session("https://demo.invalid", Credential.Demo, DemoTransport.PROJECT_ID, DemoTransport.PROJECT_NAME, "")) } },
-            Modifier.fillMaxWidth().height(56.dp),
-        ) { Text("Try the demo") }
+            Modifier.fillMaxWidth().height(52.dp), shape = MaterialTheme.shapes.small,
+        ) { Text("Try the demo", color = MaterialTheme.colorScheme.onSurface) }
         Spacer(Modifier.height(24.dp))
         MutedText("Free and open source. An independent app, not made or endorsed by PostHog.")
     }
@@ -214,7 +214,7 @@ private fun ConnectScreen(signIn: SignInState, onBack: () -> Unit) {
         Text("Connect PostHog", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             Region.entries.forEachIndexed { index, option ->
-                SegmentedButton(region == option, { region = option; error = null }, SegmentedButtonDefaults.itemShape(index, Region.entries.size), icon = {}) { Text(option.label, maxLines = 1) }
+                SegmentedButton(region == option, { region = option; error = null }, SegmentedButtonDefaults.itemShape(index, Region.entries.size, MaterialTheme.shapes.small), icon = {}) { Text(option.label, maxLines = 1) }
             }
         }
         if (region == Region.SELF_HOSTED) {
@@ -226,7 +226,7 @@ private fun ConnectScreen(signIn: SignInState, onBack: () -> Unit) {
         if (!usingKey) {
             Text("Your browser opens PostHog. Sign in there and approve read-only access, then you come back here.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             error?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
-            BusyButton("Sign in with PostHog", busy, validHost, ::signInWithBrowser)
+            PrimaryButton("Sign in with PostHog", ::signInWithBrowser, Modifier.fillMaxWidth(), validHost, busy)
             TextButton({ usingKey = true; error = null }, Modifier.fillMaxWidth()) { Text("Use an API key instead") }
         } else {
             Panel {
@@ -242,20 +242,13 @@ private fun ConnectScreen(signIn: SignInState, onBack: () -> Unit) {
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done, autoCorrectEnabled = false),
                 keyboardActions = KeyboardActions(onDone = { keyboard?.hide(); connectWithKey() }),
             )
-            BusyButton("Connect", busy, key.isNotBlank(), ::connectWithKey)
+            PrimaryButton("Connect", ::connectWithKey, Modifier.fillMaxWidth(), key.isNotBlank(), busy)
         }
         Spacer(Modifier.height(24.dp))
     }
 }
 
 private class SignedIn(val host: String, val credential: Credential, val account: Account)
-
-@Composable
-private fun BusyButton(text: String, busy: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    Button(onClick, Modifier.fillMaxWidth().height(56.dp), enabled = enabled && !busy) {
-        if (busy) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp) else Text(text)
-    }
-}
 
 private fun explain(failure: Throwable): String = when {
     failure is SignInDenied -> "You didn't approve access, so nothing was connected."

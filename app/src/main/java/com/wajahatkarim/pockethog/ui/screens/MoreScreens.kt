@@ -124,7 +124,7 @@ fun MoreScreen(open: (Route) -> Unit) {
                 SectionTitle("Appearance")
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     ThemeMode.entries.forEachIndexed { index, mode ->
-                        SegmentedButton(theme == mode, { scope.launch { app.sessionStore.setTheme(mode) } }, SegmentedButtonDefaults.itemShape(index, ThemeMode.entries.size)) {
+                        SegmentedButton(theme == mode, { scope.launch { app.sessionStore.setTheme(mode) } }, SegmentedButtonDefaults.itemShape(index, ThemeMode.entries.size, MaterialTheme.shapes.small)) {
                             Text(mode.name.lowercase().replaceFirstChar(Char::uppercase))
                         }
                     }
