@@ -11,6 +11,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import okhttp3.Call
 import okhttp3.Callback
+import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -35,7 +36,7 @@ class ApiException(val status: Int, val detail: String?, val retryAfterSeconds: 
 
 class HttpTransport(
     private val host: String,
-    private val apiKey: String,
+    private val tokens: TokenSource,
     private val client: OkHttpClient = sharedClient,
 ) : Transport {
 
@@ -47,9 +48,20 @@ class HttpTransport(
         val url = (host.trimEnd('/') + request.path).toHttpUrl().newBuilder().apply {
             request.query.forEach { (name, value) -> addQueryParameter(name, value) }
         }.build()
+        val token = tokens.token()
+        return try {
+            send(request, url, token)
+        } catch (error: ApiException) {
+            if (error.status != 401) throw error
+            // The token can end early, for example when PostHog ends a session. Try once with a new one.
+            send(request, url, tokens.renew(token) ?: throw error)
+        }
+    }
+
+    private suspend fun send(request: ApiRequest, url: HttpUrl, token: String): String {
         val call = Request.Builder()
             .url(url)
-            .header("Authorization", "Bearer $apiKey")
+            .header("Authorization", "Bearer $token")
             .header("Accept", "application/json")
             .header("User-Agent", "PocketHog-Android/${BuildConfig.VERSION_NAME}")
             .apply { request.body?.let { post(it.toString().toRequestBody(JSON)) } }
@@ -83,7 +95,7 @@ class HttpTransport(
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
-private suspend fun Call.await(): Response = suspendCancellableCoroutine { continuation ->
+internal suspend fun Call.await(): Response = suspendCancellableCoroutine { continuation ->
     continuation.invokeOnCancellation { cancel() }
     enqueue(object : Callback {
         override fun onFailure(call: Call, e: IOException) {

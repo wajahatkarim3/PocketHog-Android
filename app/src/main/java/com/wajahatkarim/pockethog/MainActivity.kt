@@ -1,5 +1,6 @@
 package com.wajahatkarim.pockethog
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -25,11 +26,23 @@ class MainActivity : ComponentActivity() {
         data class Ready(val session: Session?) : Start
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleRedirect(intent)
+    }
+
+    private fun handleRedirect(intent: Intent) {
+        // The link has no host ("scheme:/oauth?code=..."), and Uri reads its query like any other.
+        val uri = intent.data?.takeIf { it.isHierarchical } ?: return
+        (application as PocketHogApp).signIn.onRedirect(uri.getQueryParameter("state"), uri.getQueryParameter("code"), uri.getQueryParameter("error"))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val app = application as PocketHogApp
         val starts = app.sessionStore.session.map { Start.Ready(it) }
+        handleRedirect(intent)
         setContent {
             val theme by app.sessionStore.theme.collectAsStateWithLifecycle(ThemeMode.SYSTEM)
             val start by starts.collectAsStateWithLifecycle(Start.Loading)
@@ -41,7 +54,7 @@ class MainActivity : ComponentActivity() {
                             val session = current.session
                             // A new project gets a new navigation tree, so nothing from the old one stays on screen.
                             if (session == null) OnboardingScreen()
-                            else key(session.host, session.projectId, session.apiKey) {
+                            else key(session.host, session.projectId, session.demo) {
                                 MainNavigation(remember { app.repository(session) })
                             }
                         }

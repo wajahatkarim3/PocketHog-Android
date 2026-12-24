@@ -2,6 +2,7 @@ package com.wajahatkarim.pockethog
 
 import com.wajahatkarim.pockethog.net.ApiException
 import com.wajahatkarim.pockethog.net.ApiRequest
+import com.wajahatkarim.pockethog.net.FixedToken
 import com.wajahatkarim.pockethog.net.HttpTransport
 import com.wajahatkarim.pockethog.net.ReadOnlyPolicy
 import com.wajahatkarim.pockethog.net.ReadOnlyViolation
@@ -39,7 +40,7 @@ class ReadOnlyPolicyTest {
     fun `a refused request never reaches the server`() = runTest {
         MockWebServer().use { server ->
             server.start()
-            val transport = HttpTransport(server.url("/").toString(), "phx_test")
+            val transport = HttpTransport(server.url("/").toString(), FixedToken("phx_test"))
             val result = runCatching { transport.execute(ApiRequest("/api/projects/1/dashboards/", body = buildJsonObject {})) }
             assertEquals(ReadOnlyViolation::class, result.exceptionOrNull()!!::class)
             assertEquals(0, server.requestCount)
@@ -51,7 +52,7 @@ class ReadOnlyPolicyTest {
         MockWebServer().use { server ->
             server.enqueue(MockResponse().setResponseCode(403).setBody("""{"detail":"API key missing required scope 'person:read'"}"""))
             server.start()
-            val transport = HttpTransport(server.url("/").toString(), "phx_test")
+            val transport = HttpTransport(server.url("/").toString(), FixedToken("phx_test"))
             val error = runCatching { transport.execute(ApiRequest("/api/projects/1/persons/", mapOf("search" to "a&b"))) }.exceptionOrNull() as ApiException
             assertEquals("person:read", error.missingScope)
             val sent = server.takeRequest()

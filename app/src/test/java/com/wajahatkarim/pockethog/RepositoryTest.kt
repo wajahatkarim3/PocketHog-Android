@@ -1,5 +1,6 @@
 package com.wajahatkarim.pockethog
 
+import com.wajahatkarim.pockethog.data.Credential
 import com.wajahatkarim.pockethog.data.InsightContent
 import com.wajahatkarim.pockethog.data.IssueSort
 import com.wajahatkarim.pockethog.data.PostHogRepository
@@ -25,7 +26,7 @@ import org.junit.rules.TemporaryFolder
 
 class RepositoryTest {
     @get:Rule val folder = TemporaryFolder()
-    private val session = Session("https://us.posthog.com", "phx_secret", 1, "Test", "")
+    private val session = Session("https://us.posthog.com", Credential.ApiKey("phx_secret"), 1, "Test", "")
     private val requests = mutableListOf<ApiRequest>()
     private var clock = 0L
 
@@ -87,6 +88,7 @@ class RepositoryTest {
     @Test
     fun `the session never prints its key`() {
         assertFalse("phx_secret" in session.toString())
+        assertFalse("secret" in session.copy(credential = Credential.OAuth("id", "pha_secret", "phr_secret", 0)).toString())
     }
 
     @Test

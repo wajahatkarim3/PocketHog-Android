@@ -74,6 +74,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.wajahatkarim.pockethog.data.Format
+import com.wajahatkarim.pockethog.data.SignInExpired
 import com.wajahatkarim.pockethog.net.ApiException
 import kotlinx.coroutines.delay
 import java.io.IOException
@@ -257,13 +258,14 @@ fun ErrorMessage(error: Throwable, onRetry: () -> Unit, modifier: Modifier = Mod
 }
 
 fun describe(error: Throwable): Pair<String, String> = when {
-    error is ApiException && error.status == 401 -> "PostHog rejected the key" to "It may have been deleted or rolled. Sign out under More, then connect with a new one."
-    error is ApiException && error.missingScope != null -> "Your key can't read this" to "Add the ${error.missingScope} scope to it in PostHog, then try again."
+    error is ApiException && error.status == 401 -> "PostHog rejected your sign-in" to "Your key or access may have been removed. Sign out under More, then connect again."
+    error is ApiException && error.missingScope != null -> "PocketHog can't read this" to "It needs the ${error.missingScope} scope. Add it to your API key, or sign in again and allow it."
     error is ApiException && error.status == 403 -> "No access" to (error.detail ?: "Your PostHog user can't open this.")
     error is ApiException && error.status == 404 -> "Not found" to "It may have been deleted in PostHog."
     error is ApiException && error.status == 429 -> "PostHog's rate limit is used up" to (error.retryAfterSeconds?.let { "Try again in ${Format.duration(it.toDouble())}." } ?: "Wait a minute, then try again.")
     error is ApiException && error.status >= 500 -> "PostHog had a problem" to "It answered with status ${error.status}. Try again in a moment."
     error is ApiException -> "PostHog couldn't answer" to (error.detail ?: "It answered with status ${error.status}.")
+    error is SignInExpired -> "Your sign-in ended" to "Sign out under More, then sign in again."
     error is IOException -> "Can't reach PostHog" to "Check your connection, then try again."
     else -> "Something went wrong" to (error.message ?: "PocketHog couldn't read PostHog's answer.")
 }

@@ -8,6 +8,7 @@ composeBom = "2025.06.00"
 navigationCompose = "2.9.8"
 serialization = "1.11.0"
 coroutines = "1.11.0"
+browser = "1.10.0"
 okhttp = "4.12.0"
 datastore = "1.2.1"
 junit = "4.13.2"
@@ -19,6 +20,7 @@ androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activityCompose" }
 androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigationCompose" }
 androidx-datastore = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" }
+androidx-browser = { module = "androidx.browser:browser", version.ref = "browser" }
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 compose-ui = { module = "androidx.compose.ui:ui" }
 compose-material3 = { module = "androidx.compose.material3:material3" }

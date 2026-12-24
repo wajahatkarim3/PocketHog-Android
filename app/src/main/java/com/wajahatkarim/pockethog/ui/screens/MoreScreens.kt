@@ -51,6 +51,7 @@ import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wajahatkarim.pockethog.BuildConfig
 import com.wajahatkarim.pockethog.PocketHogApp
+import com.wajahatkarim.pockethog.data.Credential
 import com.wajahatkarim.pockethog.data.ErrorIssue
 import com.wajahatkarim.pockethog.data.Fetched
 import com.wajahatkarim.pockethog.data.Format
@@ -153,13 +154,12 @@ fun MoreScreen(open: (Route) -> Unit) {
         AlertDialog(
             onDismissRequest = { confirming = false },
             title = { Text(if (session.demo) "Leave demo?" else "Sign out?") },
-            text = { Text(if (session.demo) "You can come back to it any time." else "This deletes your key and every saved response from this phone. The key itself keeps working until you delete it in PostHog.") },
+            text = { Text(if (session.demo) "You can come back to it any time."
+                    else if (session.credential is Credential.OAuth) "This ends PocketHog's access and deletes every saved response from this phone."
+                    else "This deletes your key and every saved response from this phone. The key itself keeps working until you delete it in PostHog.") },
             confirmButton = {
                 TextButton({
-                    scope.launch {
-                        withContext(Dispatchers.IO) { app.responseCache.clear() }
-                        app.sessionStore.signOut()
-                    }
+                    scope.launch { app.signOut(session) }
                 }) { Text(if (session.demo) "Leave demo" else "Sign out") }
             },
             dismissButton = { TextButton({ confirming = false }) { Text("Cancel") } },
@@ -190,7 +190,7 @@ fun ProjectsScreen(onBack: () -> Unit) {
                                 trailing = if (project.id == session.projectId) { { Icon(Icons.Rounded.Check, "Current project", tint = MaterialTheme.colorScheme.primary) } } else null,
                             ) {
                                 if (project.id == session.projectId) onBack()
-                                else scope.launch { app.sessionStore.save(session.copy(projectId = project.id, projectName = project.name)) }
+                                else scope.launch { app.sessionStore.setProject(project) }
                             }
                         }
                     }
