@@ -94,7 +94,7 @@ cd PocketHog-Android
 ./gradlew installDebug
 ```
 
-PocketHog runs on Android 8.0 and newer.
+PocketHog runs on Android 8.0 and newer. The [changelog](CHANGELOG.md) lists what is new.
 
 <br/>
 
