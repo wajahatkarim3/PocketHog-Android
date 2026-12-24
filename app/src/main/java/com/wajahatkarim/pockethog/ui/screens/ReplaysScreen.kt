@@ -55,8 +55,9 @@ fun ReplaysScreen(open: (Route) -> Unit) {
 fun RecordingRow(recording: Recording, onClick: () -> Unit) {
     val counts = listOfNotNull(
         Format.ago(recording.startTime),
-        "${recording.clicks} clicks".takeIf { recording.clicks > 0 },
-        "${recording.keypresses} keys".takeIf { recording.keypresses > 0 },
+        Format.count(recording.clicks, "click").takeIf { recording.clicks > 0 },
+        Format.count(recording.keypresses, "key").takeIf { recording.keypresses > 0 },
+        Format.path(recording.startUrl).takeIf { it.isNotBlank() },
     )
     ListRow(
         recording.person, counts.joinToString(" · "),
@@ -65,7 +66,7 @@ fun RecordingRow(recording: Recording, onClick: () -> Unit) {
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(if (recording.ongoing) "Live" else Format.clock(recording.durationSeconds * 1000), style = MaterialTheme.typography.labelLarge)
                 if (recording.consoleErrors > 0) {
-                    Text("${recording.consoleErrors} errors", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+                    Text(Format.count(recording.consoleErrors, "error"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
                 }
             }
         },

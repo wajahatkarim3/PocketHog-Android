@@ -331,7 +331,7 @@ class PostHogRepository(
                 event = cells[1].text().orEmpty(),
                 at = at,
                 rawTimestamp = at?.toString().orEmpty(),
-                person = cells[3].text().orEmpty(),
+                person = Format.person(cells[3].text().orEmpty()),
                 location = cells[4].text().orEmpty(),
                 platform = cells[5].text().orEmpty(),
             )

@@ -1,5 +1,6 @@
 package com.wajahatkarim.pockethog.ui
 
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
@@ -110,7 +111,7 @@ fun MainNavigation(repository: PostHogRepository) {
     CompositionLocalProvider(LocalRepository provides repository) {
         Column {
             Box(Modifier.weight(1f).then(if (activeTab != null) Modifier.consumeWindowInsets(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)) else Modifier)) {
-                NavHost(nav, Route.Home, enterTransition = { fadeIn() }, exitTransition = { fadeOut() }) {
+                NavHost(nav, Route.Home, enterTransition = { fadeIn(tween(120)) }, exitTransition = { fadeOut(tween(60)) }) {
                     composable<Route.Home> { HomeScreen(open) { nav.openTab(it) } }
                     composable<Route.Insights> { InsightsScreen(open) }
                     composable<Route.Replays> { ReplaysScreen(open) }

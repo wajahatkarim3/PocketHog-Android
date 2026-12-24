@@ -78,6 +78,20 @@ object Format {
         return if (hour.isEmpty() || hour == "00:00") day else "$day $hour"
     }
 
+    private val generatedId = Regex("[0-9a-fA-F-]{24,}")
+
+    /** Anonymous visitors only have a long generated ID. Its end is what differs between them. */
+    fun person(name: String): String = when {
+        name.isBlank() -> "Anonymous"
+        generatedId.matches(name) -> "Visitor " + name.takeLast(6)
+        else -> name
+    }
+
+    fun count(value: Long, noun: String): String = compact(value) + " " + if (value == 1L) noun else noun + "s"
+
+    /** `https://example.com/jobs/1?ref=x` becomes `/jobs/1`. */
+    fun path(url: String): String = url.substringAfter("://").let { if ('/' in it) "/" + it.substringAfter('/') else it }.substringBefore('?').substringBefore('#')
+
     private val eventNames = mapOf(
         "\$pageview" to "Pageview",
         "\$pageleave" to "Pageleave",

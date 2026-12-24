@@ -100,8 +100,7 @@ data class Recording(
             val distinctId = json.str("distinct_id").orEmpty()
             return Recording(
                 id = json.str("id").orEmpty(),
-                person = json["person"]["properties"].str("email") ?: json.str("email")
-                    ?: json["person"].str("name") ?: distinctId.orIfBlank("Anonymous"),
+                person = Format.person(json["person"]["properties"].str("email") ?: json.str("email") ?: json["person"].str("name") ?: distinctId),
                 distinctId = distinctId,
                 startTime = parseInstant(json.str("start_time")),
                 endTime = parseInstant(json.str("end_time")),
@@ -143,7 +142,7 @@ data class PersonSummary(
             val distinctId = json.list("distinct_ids").firstOrNull().text().orEmpty()
             return PersonSummary(
                 id = json.str("uuid") ?: json.str("id").orEmpty(),
-                name = properties.str("email") ?: json.str("name").orIfBlank(distinctId.orIfBlank("Anonymous")),
+                name = Format.person(properties.str("email") ?: json.str("name").orIfBlank(distinctId)),
                 distinctId = distinctId,
                 createdAt = parseInstant(json.str("created_at")),
                 properties = properties,
