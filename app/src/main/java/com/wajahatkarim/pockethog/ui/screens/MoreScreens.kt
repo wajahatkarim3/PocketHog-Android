@@ -42,6 +42,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
@@ -226,7 +227,7 @@ fun IssueRow(issue: ErrorIssue, onClick: () -> Unit) {
     ListRow(
         issue.name, issue.description.ifBlank { "Last seen ${Format.ago(issue.lastSeen)}" },
         trailing = {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = androidx.compose.ui.Alignment.End) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.End) {
                 Text(Format.compact(issue.occurrences), style = MaterialTheme.typography.labelLarge)
                 if (issue.volume.any { it > 0 }) Sparkline(issue.volume, MaterialTheme.chart.series[1], Modifier.width(72.dp).height(18.dp))
             }
@@ -342,7 +343,7 @@ fun WebAnalyticsScreen(onBack: () -> Unit) {
             }
             item {
                 SectionTitle("Visitors by")
-                ChipRow(WebBreakdown.entries, breakdown, { it.label }, { breakdown = it })
+                ChipRow(WebBreakdown.entries, breakdown, { it.label }, { breakdown = it }, inset = 0.dp)
                 Panel(Modifier.padding(top = 8.dp)) {
                     Loaded(rows) { items ->
                         if (items.isEmpty()) MutedText("No visitors in this period") else RankedBars(items.map { (if (it.first == "\$direct") "Direct" else it.first) to it.second }, limit = 10)

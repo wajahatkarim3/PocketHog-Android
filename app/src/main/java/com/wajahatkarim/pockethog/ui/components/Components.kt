@@ -184,9 +184,9 @@ fun MutedText(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun <T> ChipRow(options: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit, modifier: Modifier = Modifier) {
+fun <T> ChipRow(options: List<T>, selected: T, label: (T) -> String, onSelect: (T) -> Unit, modifier: Modifier = Modifier, inset: Dp = 16.dp) {
     Row(
-        modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+        modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = inset),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         options.forEach { option ->
@@ -257,7 +257,7 @@ fun ErrorMessage(error: Throwable, onRetry: () -> Unit, modifier: Modifier = Mod
 }
 
 fun describe(error: Throwable): Pair<String, String> = when {
-    error is ApiException && error.status == 401 -> "PostHog rejected the key" to "It may have been deleted or rolled. Sign out in Settings and add a new one."
+    error is ApiException && error.status == 401 -> "PostHog rejected the key" to "It may have been deleted or rolled. Sign out under More, then connect with a new one."
     error is ApiException && error.missingScope != null -> "Your key can't read this" to "Add the ${error.missingScope} scope to it in PostHog, then try again."
     error is ApiException && error.status == 403 -> "No access" to (error.detail ?: "Your PostHog user can't open this.")
     error is ApiException && error.status == 404 -> "Not found" to "It may have been deleted in PostHog."

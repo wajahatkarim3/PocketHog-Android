@@ -1,5 +1,6 @@
 package com.wajahatkarim.pockethog.ui.replay
 
+import android.content.res.Configuration
 import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -49,12 +51,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -84,6 +90,8 @@ fun ReplayScreen(id: String, onBack: () -> Unit) {
     KeepScreenOn(player.playing)
     BackHandler(fullscreen) { fullscreen = false }
 
+    HideSystemBars(fullscreen)
+
     val stage: @Composable (Modifier) -> Unit = { modifier -> Stage(player, modifier) }
     if (fullscreen) {
         Column(Modifier.fillMaxSize().background(Color.Black).navigationBarsPadding()) {
@@ -94,11 +102,23 @@ fun ReplayScreen(id: String, onBack: () -> Unit) {
     }
     val info = recording.data
     Screen(info?.person ?: "Session replay", onBack, subtitle = info?.let { "${Format.dateTime(it.startTime)} · ${if (it.mobile) "App" else "Web"}" }) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
-            stage(Modifier.weight(1f))
-            Controls(player, false) { fullscreen = true }
-            if (info != null) Timeline(info, player, Modifier.weight(0.55f))
-            else Box(Modifier.weight(0.55f).padding(16.dp)) { Loaded(recording) {} }
+        val details: @Composable (Modifier) -> Unit = { modifier ->
+            if (info != null) Timeline(info, player, modifier) else Box(modifier.padding(16.dp)) { Loaded(recording) {} }
+        }
+        if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+            Row(Modifier.fillMaxSize().padding(padding)) {
+                stage(Modifier.weight(1f).fillMaxHeight())
+                Column(Modifier.weight(1f)) {
+                    Controls(player, false) { fullscreen = true }
+                    details(Modifier.weight(1f))
+                }
+            }
+        } else {
+            Column(Modifier.fillMaxSize().padding(padding)) {
+                stage(Modifier.weight(1f))
+                Controls(player, false) { fullscreen = true }
+                details(Modifier.weight(0.55f))
+            }
         }
     }
 }
@@ -109,6 +129,19 @@ private fun KeepScreenOn(on: Boolean) {
     DisposableEffect(on, window) {
         if (on) window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         onDispose { window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+    }
+}
+
+@Composable
+private fun HideSystemBars(hide: Boolean) {
+    val window = LocalActivity.current?.window ?: return
+    DisposableEffect(hide, window) {
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        if (hide) {
+            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+        }
+        onDispose { controller.show(WindowInsetsCompat.Type.systemBars()) }
     }
 }
 

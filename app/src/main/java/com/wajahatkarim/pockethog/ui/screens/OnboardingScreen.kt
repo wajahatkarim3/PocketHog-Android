@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -39,6 +40,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -53,6 +55,7 @@ import com.wajahatkarim.pockethog.data.PostHogRepository
 import com.wajahatkarim.pockethog.data.Project
 import com.wajahatkarim.pockethog.data.Session
 import com.wajahatkarim.pockethog.demo.DemoTransport
+import com.wajahatkarim.pockethog.net.ApiException
 import com.wajahatkarim.pockethog.net.HttpTransport
 import com.wajahatkarim.pockethog.ui.components.IconTile
 import com.wajahatkarim.pockethog.ui.components.ListRow
@@ -112,6 +115,7 @@ private fun ConnectScreen(onBack: () -> Unit) {
     var customHost by rememberSaveable { mutableStateOf("") }
     // Not saveable, so the key never lands in the saved state Android writes to disk.
     var key by remember { mutableStateOf("") }
+    val keyboard = LocalSoftwareKeyboardController.current
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var account by remember { mutableStateOf<Account?>(null) }
@@ -119,6 +123,32 @@ private fun ConnectScreen(onBack: () -> Unit) {
     val host = if (region != Region.SELF_HOSTED) region.host else customHost.trim().trimEnd('/').let { if ("://" in it) it else "https://$it" }
     fun save(project: Project) {
         scope.launch { app.sessionStore.save(Session(host, key.trim(), project.id, project.name, account?.email.orEmpty())) }
+    }
+    fun connect() {
+        if (key.isBlank() || busy) return
+        error = when {
+            key.trim().startsWith("phc_") -> "That is a project key. PocketHog needs a personal key, which starts with phx_."
+            host.toHttpUrlOrNull()?.isHttps != true -> "Enter an address that starts with https://"
+            else -> null
+        }
+        if (error == null) scope.launch {
+            busy = true
+            try {
+                val result = PostHogRepository.account(HttpTransport(host, key.trim()))
+                account = result
+                if (result.projects.isEmpty()) {
+                    account = null
+                    error = "This key can't open any project"
+                } else result.projects.singleOrNull()?.let(::save)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                error = if (failure is ApiException && failure.status == 401) "PostHog rejected this key. Check that you copied all of it and picked the right region."
+                else describe(failure).let { "${it.first}. ${it.second}" }
+            } finally {
+                busy = false
+            }
+        }
     }
     val goBack = { if (account != null) account = null else onBack() }
     BackHandler(onBack = goBack)
@@ -160,32 +190,10 @@ private fun ConnectScreen(onBack: () -> Unit) {
             singleLine = true, visualTransformation = PasswordVisualTransformation(), isError = error != null,
             supportingText = { Text(error ?: "Encrypted on this phone and sent only to ${host.removePrefix("https://").ifBlank { "your server" }}") },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done, autoCorrectEnabled = false),
+            keyboardActions = KeyboardActions(onDone = { keyboard?.hide(); connect() }),
         )
         Button(
-            onClick = {
-                error = when {
-                    key.trim().startsWith("phc_") -> "That is a project key. PocketHog needs a personal key, which starts with phx_."
-                    host.toHttpUrlOrNull()?.isHttps != true -> "Enter an address that starts with https://"
-                    else -> null
-                }
-                if (error == null) scope.launch {
-                    busy = true
-                    try {
-                        val result = PostHogRepository.account(HttpTransport(host, key.trim()))
-                        account = result
-                        if (result.projects.isEmpty()) {
-                            account = null
-                            error = "This key can't open any project"
-                        } else result.projects.singleOrNull()?.let(::save)
-                    } catch (cancelled: CancellationException) {
-                        throw cancelled
-                    } catch (failure: Exception) {
-                        error = describe(failure).let { "${it.first}. ${it.second}" }
-                    } finally {
-                        busy = false
-                    }
-                }
-            },
+            onClick = ::connect,
             modifier = Modifier.fillMaxWidth().height(56.dp), enabled = key.isNotBlank() && !busy,
         ) {
             if (busy) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp) else Text("Connect")
