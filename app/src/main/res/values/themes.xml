@@ -1,0 +1,8 @@
+<resources>
+    <color name="denim">#27406F</color>
+    <style name="Theme.PocketHog" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/denim</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

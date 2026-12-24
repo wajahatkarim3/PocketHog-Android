@@ -1,0 +1,9 @@
+{
+  "name": "pockethog-replay-player",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": { "fflate": "0.8.3", "fzstd": "0.1.1", "posthog-js": "1.467.13" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}
