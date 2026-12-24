@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/wajahatkarim3/PocketHog-Android/security/advisories/new
+    about: Please report these privately, not in an issue.
+  - name: PostHog itself
+    url: https://posthog.com/questions
+    about: PocketHog is not made by PostHog. Ask them about your project, billing or missing data.

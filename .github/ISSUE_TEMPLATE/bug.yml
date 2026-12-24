@@ -1,0 +1,30 @@
+name: Report a bug
+description: Something looks wrong, crashes or doesn't load.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Please leave out API keys, tokens and data about real people. If the demo shows the bug too, use that for screenshots.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected and what you saw.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: PocketHog version
+      description: At the bottom of the More tab.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Phone and Android version
+  - type: dropdown
+    id: host
+    attributes:
+      label: Where is your project?
+      options: [US Cloud, EU Cloud, Self-hosted, Demo]

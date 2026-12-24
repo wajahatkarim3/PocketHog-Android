@@ -1,0 +1,15 @@
+name: Request a feature
+description: Something from PostHog you want on your phone.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What do you want to see or do?
+      description: PocketHog is read-only, so it won't get features that change your PostHog project.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: When would you use it?
