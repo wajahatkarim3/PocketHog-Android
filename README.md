@@ -1,7 +1,7 @@
 <div align="center"><img src=".github/readme/hero.webp" alt="PocketHog on three phones: a dashboard, a session replay and the home screen in dark mode" width="100%"/></div>
 <h1 align="center">🦔 PocketHog</h1>
 <h4 align="center">Your PostHog project, in your pocket.<br/>A read-only Android app for dashboards, session replays, errors and events. Free and open source.</h4>
-<p align="center"><a href="#-installation"><b>📦 Install</b></a> &nbsp;·&nbsp; <a href="#-connect-your-project"><b>🔌 Connect</b></a> &nbsp;·&nbsp; <a href="PRIVACY.md"><b>🔒 Privacy</b></a> &nbsp;·&nbsp; <a href="https://github.com/sponsors/wajahatkarim3"><b>💖 Sponsor</b></a></p>
+<p align="center"><a href="https://shipkaro.dev/pockethog"><b>🌐 shipkaro.dev/pockethog</b></a> &nbsp;·&nbsp; <a href="#-installation"><b>📦 Install</b></a> &nbsp;·&nbsp; <a href="#-connect-your-project"><b>🔌 Connect</b></a> &nbsp;·&nbsp; <a href="PRIVACY.md"><b>🔒 Privacy</b></a> &nbsp;·&nbsp; <a href="https://github.com/sponsors/wajahatkarim3"><b>💖 Sponsor</b></a></p>
 <div align="center"><a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fgithub.com%2Fwajahatkarim3%2FPocketHog-Android&text=PocketHog%3A%20dashboards%2C%20session%20replays%20and%20errors%20from%20PostHog%20on%20your%20Android%20phone.%20Read-only%2C%20free%20and%20open%20source&hashtags=android%2Cposthog%2Copensource">
         <img src="https://img.shields.io/twitter/url/http/shields.io.svg?style=social"/>
     </a> <a href="https://twitter.com/WajahatKarim">
